@@ -1,0 +1,255 @@
+@import "tailwindcss";
+
+@theme {
+  --color-core-amber: #F4AF1A;
+  --color-core-black: #070809;
+  --color-core-white: #FFFFFF;
+  --color-concrete: #EEEDEA;
+  --color-steel: #5C6066;
+
+  --font-display: "Play", Helvetica, Arial, sans-serif;
+  --font-sans: "Play", Helvetica, Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: "Play", Helvetica, Arial, sans-serif;
+    background-color: var(--color-core-white);
+    color: var(--color-core-black);
+    scroll-behavior: auto;
+    overflow-x: clip;
+  }
+
+  body {
+    font-family: "Play", Helvetica, Arial, sans-serif;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, .font-display-expanded {
+    font-family: "Play", Helvetica, Arial, sans-serif;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid #F4AF1A;
+    outline-offset: 3px;
+  }
+
+  a,
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.cv-section {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 640px;
+}
+
+/* Logo-derived 24-degree architectural slant utilities */
+.clip-angle-tr {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+
+.clip-angle-both {
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+
+.clip-angle-btn {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+
+.clip-angle-panel {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%);
+}
+
+.clip-angle-hero-cut {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 56px), calc(100% - 96px) 100%, 0 100%);
+}
+
+.clip-angle-slash {
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+/* Exact 1px hollow perimeter rings matching angled clip-path cuts */
+.clip-angle-btn-border {
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    100% 0,
+    calc(100% - 12px) 100%,
+    0 100%,
+    0 0,
+    1px 1px,
+    1px calc(100% - 1px),
+    calc(100% - 12.8px) calc(100% - 1px),
+    calc(100% - 1.4px) 1px,
+    1px 1px
+  );
+}
+
+.clip-angle-tr-border {
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    0 100%,
+    0 0,
+    1px 1px,
+    1px calc(100% - 1px),
+    calc(100% - 1px) calc(100% - 1px),
+    calc(100% - 1px) 14.4px,
+    calc(100% - 14.4px) 1px,
+    1px 1px
+  );
+}
+
+.clip-angle-panel-border {
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    100% 0,
+    100% calc(100% - 28px),
+    calc(100% - 28px) 100%,
+    0 100%,
+    0 0,
+    1px 1px,
+    1px calc(100% - 1px),
+    calc(100% - 28.4px) calc(100% - 1px),
+    calc(100% - 1px) calc(100% - 28.4px),
+    calc(100% - 1px) 1px,
+    1px 1px
+  );
+}
+
+/* Blueprint architectural grids */
+.blueprint-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(7, 8, 9, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(7, 8, 9, 0.055) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.blueprint-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hide scrollbars on horizontal chip rails cleanly */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes hero-ken-burns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.075);
+  }
+}
+
+@layer components {
+  /* Dark frosted glass panel tuned to UNITED CORE charcoal & amber */
+  .hero-glass {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.015) 100%),
+      rgba(7, 8, 9, 0.58);
+    box-shadow:
+      0 24px 56px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(18px) saturate(135%);
+    -webkit-backdrop-filter: blur(18px) saturate(135%);
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .hero-glass {
+      background: rgba(7, 8, 9, 0.86);
+    }
+  }
+
+  /* Masked 1px amber-to-white gradient perimeter border */
+  .hero-border-gradient {
+    position: relative;
+  }
+
+  .hero-border-gradient::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    pointer-events: none;
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    background: linear-gradient(
+      135deg,
+      rgba(244, 175, 26, 0.52) 0%,
+      rgba(255, 255, 255, 0.22) 48%,
+      rgba(255, 255, 255, 0.08) 100%
+    );
+  }
+
+  .hero-progress-bar {
+    transform-origin: left center;
+    animation: hero-progress var(--hero-duration, 6500ms) linear forwards;
+  }
+
+  .hero-ken-burns {
+    transform-origin: center center;
+    animation: hero-ken-burns var(--hero-duration, 6500ms) ease-out forwards;
+    will-change: transform;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .hero-progress-bar {
+    animation: none !important;
+    transform: scaleX(1) !important;
+  }
+
+  .hero-ken-burns {
+    animation: none !important;
+    transform: none !important;
+  }
+}

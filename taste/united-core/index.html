@@ -1,0 +1,1813 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Taste Canvas — Industrial Contracting System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Canvas chrome tuned dark so both #FFFFFF and #070809 pieces frame crisply */
+      :root {
+        --canvas: #141416;
+        --canvas-ink: #9A9EA4;
+        --canvas-ink-strong: #F2F2F0;
+        --canvas-panel: rgba(24, 25, 28, 0.94);
+        --canvas-line: rgba(255, 255, 255, 0.11);
+
+        /* Extracted role-named taste tokens (source: local codebase src/index.css) */
+        --taste-ground: #FFFFFF;
+        --taste-surface: #EEEDEA;
+        --taste-dark: #070809;
+        --taste-ink: #070809;
+        --taste-ink-soft: #5C6066;
+        --taste-accent: #F4AF1A;
+        --taste-line: rgba(7, 8, 9, 0.15);
+        --taste-line-dark: rgba(255, 255, 255, 0.15);
+        --taste-sans: "Play", Helvetica, Arial, sans-serif;
+        --taste-radius: 0px;
+        --taste-ease: cubic-bezier(0.16, 1, 0.3, 1);
+        --taste-ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+    </style>
+    <script src="./canvas.js"></script>
+  </head>
+  <body>
+    <!-- Header rules & tokens summary (rendered on the canvas top band) -->
+    <template id="taste-header">
+      <div class="tc-header-top">
+        <span class="tc-header-title">Taste · Industrial Contracting &amp; Blueprint System</span>
+        <span class="tc-header-feels">
+          Feels: heavy, architectural, zero-radius precision; alternating white, concrete #EEEDEA &amp; #070809 bands punctuated by 10% #F4AF1A amber
+        </span>
+      </div>
+      <div class="tc-header-grid">
+        <div>
+          <div class="tc-rule-label">Rules</div>
+          <ul class="tc-rules-list">
+            <li>- Ink #070809 / #5C6066 on #FFFFFF &amp; #EEEDEA; white / #FFFFFF/75% on #070809; #070809 text on #F4AF1A</li>
+            <li>- Single family Play (400/700): hero 65.6px/1.02 tracking -0.025em; body 15–16px/1.625; all metrics tabular-nums</li>
+            <li>- Radius is 0px everywhere; corners use 24° bevel cuts (12px btn, 14px card, 28px panel) with 1px evenodd rings</li>
+            <li>- Alternating bands span full width (max 1440px content); hero split ≈ 60/40; blueprints grid at 64px × 64px</li>
+            <li>- Hover sweeps -18deg fill over 420ms cubic-bezier(0.22,1,0.36,1); focus outline 2px #F4AF1A offset 3px</li>
+            <li>- Hairlines 1px at 15% opacity (black on light, white on dark); zero drop-shadow clutter on flat dark panels</li>
+          </ul>
+        </div>
+        <div>
+          <p class="tc-meta-line">
+            <strong>Source:</strong> Local codebase tokens (<code>src/index.css</code> &amp; components) — exact values measured from code, no Chromium screenshot step run.
+          </p>
+          <p class="tc-meta-line">
+            <strong>Swaps:</strong> Play (open license via Google Fonts) loads weights 400 and 700 only; CSS <code>800/900</code> display classes synthesize heavier stroke at render.
+          </p>
+          <p class="tc-meta-line">
+            <strong>Avoid:</strong> Rounded corners (&gt;0px), CSS <code>border</code> on clipped bevel shapes, amber text on white/concrete, white text on amber, pill tags on metadata, or thick left accent bars.
+          </p>
+        </div>
+      </div>
+    </template>
+
+    <!-- 1. PALETTE -->
+    <template id="palette" data-name="Palette · amber, core black, concrete, steel" data-w="640">
+      <style>
+        :host {
+          background: var(--taste-ground);
+          color: var(--taste-ink);
+          padding: 28px;
+        }
+        .strip {
+          display: flex;
+          width: 100%;
+          height: 88px;
+          border: 1px solid var(--taste-line);
+          margin-bottom: 22px;
+        }
+        .band {
+          height: 100%;
+          position: relative;
+        }
+        .grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          border-top: 1px solid var(--taste-line);
+        }
+        .row {
+          display: grid;
+          grid-template-columns: 28px 96px 132px 1fr;
+          align-items: center;
+          gap: 14px;
+          padding: 11px 0;
+          border-bottom: 1px solid var(--taste-line);
+          font-size: 13px;
+        }
+        .swatch {
+          width: 28px;
+          height: 28px;
+          border: 1px solid rgba(7, 8, 9, 0.2);
+          clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
+        }
+        .hex {
+          font-weight: 700;
+          font-variant-numeric: tabular-nums;
+          letter-spacing: 0.03em;
+        }
+        .role {
+          font-weight: 700;
+          text-transform: uppercase;
+          font-size: 11px;
+          letter-spacing: 0.08em;
+        }
+        .where {
+          color: var(--taste-ink-soft);
+          font-size: 12.5px;
+          line-height: 1.4;
+        }
+        .modes {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+          margin-top: 18px;
+        }
+        .mode-chip {
+          padding: 12px 14px;
+          font-size: 12px;
+          line-height: 1.45;
+          clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+        }
+        .mode-light {
+          background: var(--taste-surface);
+          color: var(--taste-ink);
+          border: 1px solid var(--taste-line);
+        }
+        .mode-dark {
+          background: var(--taste-dark);
+          color: #FFFFFF;
+          background-image:
+            linear-gradient(to right, rgba(255,255,255,0.07) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255,255,255,0.07) 1px, transparent 1px);
+          background-size: 32px 32px;
+        }
+        .mode-dark strong { color: var(--taste-accent); }
+      </style>
+      <div class="strip" aria-label="Color share strip">
+        <div class="band" style="width: 34%; background: #FFFFFF;" title="White 34%"></div>
+        <div class="band" style="width: 28%; background: #070809;" title="Core Black 28%"></div>
+        <div class="band" style="width: 20%; background: #EEEDEA;" title="Concrete 20%"></div>
+        <div class="band" style="width: 10%; background: #F4AF1A;" title="Core Amber 10%"></div>
+        <div class="band" style="width: 8%; background: #5C6066;" title="Steel 8%"></div>
+      </div>
+      <div class="grid">
+        <div class="row">
+          <div class="swatch" style="background:#FFFFFF"></div>
+          <span class="hex">#FFFFFF</span>
+          <span class="role">Light Ground</span>
+          <span class="where">Catalog, workflow, estimator canvas &amp; inverted form fields (34%)</span>
+        </div>
+        <div class="row">
+          <div class="swatch" style="background:#070809"></div>
+          <span class="hex">#070809</span>
+          <span class="role">Core Black</span>
+          <span class="where">Hero backdrop, standards band, estimator readout, footer &amp; primary ink (28%)</span>
+        </div>
+        <div class="row">
+          <div class="swatch" style="background:#EEEDEA"></div>
+          <span class="hex">#EEEDEA</span>
+          <span class="role">Concrete</span>
+          <span class="where">Warm structural bands, catalog tiles, inactive filter buttons &amp; FAQ band (20%)</span>
+        </div>
+        <div class="row">
+          <div class="swatch" style="background:#F4AF1A"></div>
+          <span class="hex">#F4AF1A</span>
+          <span class="role">Core Amber</span>
+          <span class="where">Primary CTAs, highlight strip, active tabs, hotspot rings &amp; focus outlines (10%)</span>
+        </div>
+        <div class="row">
+          <div class="swatch" style="background:#5C6066"></div>
+          <span class="hex">#5C6066</span>
+          <span class="role">Steel Ink</span>
+          <span class="where">Body descriptions, spec row keys &amp; quiet metadata on light grounds (8%)</span>
+        </div>
+      </div>
+      <div class="modes">
+        <div class="mode-chip mode-light">
+          <strong>Light &amp; Concrete Mode</strong><br />
+          Primary ink #070809 · Secondary #5C6066 · Hairlines rgba(7,8,9,0.15)
+        </div>
+        <div class="mode-chip mode-dark">
+          <strong>Dark Blueprint Mode</strong><br />
+          Primary #FFFFFF · Muted 75% white · Accent #F4AF1A · Grid 7% white
+        </div>
+      </div>
+    </template>
+
+    <!-- 2. FONTS -->
+    <template id="fonts" data-name="Fonts · Play (display and body)" data-w="520">
+      <style>
+        :host {
+          background: var(--taste-surface);
+          color: var(--taste-ink);
+          padding: 28px;
+        }
+        .head {
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+          border-bottom: 1px solid var(--taste-line);
+          padding-bottom: 18px;
+          gap: 16px;
+        }
+        .aa {
+          font-size: 92px;
+          line-height: 0.88;
+          font-weight: 700;
+          letter-spacing: -0.03em;
+          color: var(--taste-ink);
+        }
+        .meta {
+          text-align: right;
+          font-size: 12px;
+          line-height: 1.5;
+          color: var(--taste-ink-soft);
+        }
+        .meta strong {
+          display: block;
+          font-size: 18px;
+          color: var(--taste-ink);
+          letter-spacing: -0.01em;
+        }
+        .glyphs {
+          padding: 16px 0;
+          border-bottom: 1px solid var(--taste-line);
+          font-size: 16px;
+          line-height: 1.55;
+          letter-spacing: 0.02em;
+          word-break: break-word;
+        }
+        .digits {
+          margin-top: 8px;
+          font-weight: 700;
+          font-variant-numeric: tabular-nums;
+          font-size: 15px;
+          letter-spacing: 0.08em;
+          color: var(--taste-ink);
+        }
+        .weights {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          padding-top: 16px;
+        }
+        .w-row {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 14px;
+        }
+        .w-sample-400 { font-size: 19px; font-weight: 400; }
+        .w-sample-700 { font-size: 19px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.01em; }
+        .w-tag {
+          font-size: 11px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          color: var(--taste-ink-soft);
+          white-space: nowrap;
+        }
+        .note {
+          margin-top: 18px;
+          padding: 11px 13px;
+          background: #FFFFFF;
+          border: 1px solid var(--taste-line);
+          font-size: 12px;
+          line-height: 1.45;
+          color: var(--taste-ink-soft);
+        }
+      </style>
+      <div class="head">
+        <div class="aa">Aa</div>
+        <div class="meta">
+          <strong>Play</strong>
+          Fallback: Helvetica, Arial, sans-serif<br />
+          Open License · Google Fonts
+        </div>
+      </div>
+      <div class="glyphs">
+        ABCDEFGHIJKLMNOPQRSTUVWXYZ<br />
+        abcdefghijklmnopqrstuvwxyz
+        <div class="digits">0123456789 · $148,500 · 01–08 · 24°</div>
+      </div>
+      <div class="weights">
+        <div class="w-row">
+          <span class="w-sample-400">Engineered concrete foundations &amp; steel</span>
+          <span class="w-tag">400 · Body &amp; Leads</span>
+        </div>
+        <div class="w-row">
+          <span class="w-sample-700">Heavy Structural Frames</span>
+          <span class="w-tag">700 · Display, CTAs, Specs</span>
+        </div>
+      </div>
+      <div class="note">
+        <strong>Weight note:</strong> Play provides native 400 and 700. Utility classes for 800/900 in the app rely on synthetic bolding; no font swap required.
+      </div>
+    </template>
+
+    <!-- 3. TYPE SCALE -->
+    <template id="type-scale" data-name="Type scale · hero down to micro kicker" data-w="680">
+      <style>
+        :host {
+          background: var(--taste-ground);
+          color: var(--taste-ink);
+          padding: 28px;
+        }
+        .row {
+          padding: 14px 0;
+          border-bottom: 1px solid var(--taste-line);
+        }
+        .row:first-child { padding-top: 0; }
+        .row:last-child { border-bottom: 0; padding-bottom: 0; }
+        .spec {
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: var(--taste-ink-soft);
+          margin-bottom: 6px;
+          font-variant-numeric: tabular-nums;
+        }
+        .hero { font-size: 48px; font-weight: 700; line-height: 1.02; letter-spacing: -0.025em; text-transform: uppercase; }
+        .h2 { font-size: 36px; font-weight: 700; line-height: 1.03; letter-spacing: -0.02em; text-transform: uppercase; }
+        .kpi { font-size: 32px; font-weight: 700; line-height: 1.0; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: #070809; }
+        .h3 { font-size: 20px; font-weight: 700; line-height: 1.25; letter-spacing: -0.015em; text-transform: uppercase; }
+        .lead { font-size: 18px; font-weight: 400; line-height: 1.55; color: #070809; }
+        .body { font-size: 15px; font-weight: 400; line-height: 1.625; color: var(--taste-ink-soft); max-width: 58ch; }
+        .cta-label { font-size: 13px; font-weight: 700; line-height: 1.2; letter-spacing: 0.06em; text-transform: uppercase; }
+        .kicker { font-size: 11px; font-weight: 700; line-height: 1.2; letter-spacing: 0.16em; text-transform: uppercase; color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; }
+      </style>
+      <div class="row">
+        <div class="spec">Hero Display · 700 (CSS 900) · clamp(28–65.6px)/1.02 · -0.025em (shown at 48px)</div>
+        <div class="hero">Cast in Steel. Built to Span.</div>
+      </div>
+      <div class="row">
+        <div class="spec">Section Heading · 700 (CSS 900) · clamp(28–51.2px)/1.03 · -0.02em (shown at 36px)</div>
+        <div class="h2">Integrated Civil Packages</div>
+      </div>
+      <div class="row">
+        <div class="spec">Estimator Readout · 700 · clamp(28–40px)/1.0 · -0.02em · tabular-nums</div>
+        <div class="kpi">$184,000 – $246,000</div>
+      </div>
+      <div class="row">
+        <div class="spec">Card Title · 700 · 20px/1.25 · -0.015em · uppercase</div>
+        <div class="h3">Cantilever Steel Fabrication</div>
+      </div>
+      <div class="row">
+        <div class="spec">Editorial Lead · 400–500 · 18–20px/1.625</div>
+        <div class="lead">Single-source coordination spanning structural concrete, architectural envelopes, and plant utility systems.</div>
+      </div>
+      <div class="row">
+        <div class="spec">Body Prose · 400 · 15–16px/1.625 · Steel #5C6066</div>
+        <div class="body">Schedules, procurement lots, and field inspections stay synchronized through one engineering desk from excavation to commissioning.</div>
+      </div>
+      <div class="row">
+        <div class="spec">Button &amp; Spec Label · 700 · 12–14px/1.2 · +0.06em · uppercase</div>
+        <div class="cta-label">Request Structural Schedule →</div>
+      </div>
+      <div class="row">
+        <div class="spec">Chapter Kicker · 700 · 11–12px/1.2 · +0.16em · tabular-nums</div>
+        <div class="kicker">01 · Heavy Civil Engineering</div>
+      </div>
+    </template>
+
+    <!-- 4. SIGNATURE: PANORAMIC BEVEL HERO WITH INTERACTIVE HOTSPOTS -->
+    <template id="signature" data-name="Signature · panoramic blueprint hero with interactive hotspots" data-w="920" data-h="500">
+      <style>
+        :host {
+          height: 100%;
+          background: var(--taste-dark);
+          color: #FFFFFF;
+        }
+        .hero {
+          position: relative;
+          width: 100%;
+          height: 100%;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          overflow: hidden;
+          background: var(--taste-dark);
+        }
+        /* Hand-crafted architectural steel & crane blueprint panorama (zero external photos) */
+        .scene {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          pointer-events: none;
+        }
+        .scrim {
+          position: absolute;
+          inset: 0;
+          background:
+            linear-gradient(to top, rgba(7,8,9,0.96) 0%, rgba(7,8,9,0.52) 48%, rgba(7,8,9,0.28) 100%),
+            linear-gradient(to right, rgba(7,8,9,0.78) 0%, rgba(7,8,9,0.12) 55%, rgba(7,8,9,0.38) 100%);
+          pointer-events: none;
+        }
+        .topbar {
+          position: relative;
+          z-index: 3;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 18px 36px;
+          border-bottom: 1px solid rgba(255,255,255,0.12);
+          background: rgba(7,8,9,0.55);
+          backdrop-filter: blur(8px);
+        }
+        .brand {
+          font-size: 16px;
+          font-weight: 700;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+        }
+        .brand-mark {
+          width: 18px;
+          height: 18px;
+          background: var(--taste-accent);
+          clip-path: polygon(0 0, 100% 0, 74% 100%, 0 100%);
+        }
+        .nav {
+          display: flex;
+          gap: 24px;
+          font-size: 12px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: rgba(255,255,255,0.82);
+        }
+        .nav span:first-child { color: #FFFFFF; border-bottom: 2px solid var(--taste-accent); padding-bottom: 3px; }
+        .top-cta {
+          position: relative;
+          border: 0;
+          background: var(--taste-accent);
+          color: var(--taste-dark);
+          font-family: inherit;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          padding: 9px 22px 9px 16px;
+          clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+          cursor: pointer;
+        }
+        .hotspot-layer {
+          position: absolute;
+          inset: 0;
+          z-index: 4;
+          pointer-events: none;
+        }
+        .spot {
+          position: absolute;
+          pointer-events: auto;
+        }
+        .spot-btn {
+          position: relative;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          border: 0;
+          background: rgba(7,8,9,0.84);
+          color: #FFFFFF;
+          font-family: inherit;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.07em;
+          text-transform: uppercase;
+          padding: 5px 14px 5px 5px;
+          clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+          cursor: pointer;
+          transition: background 180ms ease, color 180ms ease;
+        }
+        .spot-btn::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: rgba(255,255,255,0.28);
+          clip-path: polygon(evenodd, 0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%, 0 0, 1px 1px, 1px calc(100% - 1px), calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) 12.4px, calc(100% - 12.4px) 1px, 1px 1px);
+          pointer-events: none;
+        }
+        .spot-btn[aria-expanded="true"], .spot-btn:hover {
+          background: var(--taste-accent);
+          color: var(--taste-dark);
+        }
+        .spot-btn:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 3px; }
+        .plus {
+          display: inline-flex;
+          width: 24px;
+          height: 24px;
+          align-items: center;
+          justify-content: center;
+          background: var(--taste-accent);
+          color: var(--taste-dark);
+          font-size: 15px;
+          font-weight: 700;
+          clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
+        }
+        .spot-btn[aria-expanded="true"] .plus {
+          background: var(--taste-dark);
+          color: var(--taste-accent);
+        }
+        .spot-card {
+          display: none;
+          position: relative;
+          margin-top: 8px;
+          width: 230px;
+          padding: 12px 14px;
+          background: rgba(7,8,9,0.95);
+          border: 1px solid rgba(244,175,26,0.5);
+          font-size: 12px;
+          line-height: 1.45;
+          color: rgba(255,255,255,0.82);
+        }
+        .spot-card strong {
+          display: block;
+          font-size: 11px;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          color: var(--taste-accent);
+          margin-bottom: 4px;
+          font-variant-numeric: tabular-nums;
+        }
+        .spot[data-open="1"] .spot-card { display: block; }
+        .lower {
+          position: relative;
+          z-index: 3;
+          padding: 0 36px 26px;
+          display: grid;
+          grid-template-columns: 1.45fr 1fr;
+          gap: 32px;
+          align-items: end;
+        }
+        .kicker-rule {
+          display: block;
+          width: 48px;
+          height: 2px;
+          background: var(--taste-accent);
+          margin-bottom: 10px;
+        }
+        .kicker {
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.16em;
+          text-transform: uppercase;
+          color: var(--taste-accent);
+          font-variant-numeric: tabular-nums;
+          margin-bottom: 10px;
+        }
+        h1 {
+          margin: 0;
+          font-size: 46px;
+          font-weight: 700;
+          line-height: 1.02;
+          letter-spacing: -0.025em;
+          text-transform: uppercase;
+        }
+        .right-col {
+          border-top: 1px solid rgba(255,255,255,0.25);
+          padding-top: 16px;
+        }
+        .right-col p {
+          margin: 0 0 18px;
+          font-size: 14px;
+          line-height: 1.55;
+          color: rgba(255,255,255,0.86);
+        }
+        .cta-row { display: flex; gap: 10px; }
+        .btn-main {
+          border: 0;
+          background: var(--taste-accent);
+          color: var(--taste-dark);
+          font-family: inherit;
+          font-size: 12px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          padding: 11px 26px 11px 18px;
+          clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 100%, 0 100%);
+          cursor: pointer;
+        }
+        .btn-ghost {
+          border: 1px solid rgba(255,255,255,0.35);
+          background: rgba(7,8,9,0.55);
+          color: #FFFFFF;
+          font-family: inherit;
+          font-size: 12px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          padding: 11px 20px;
+          cursor: pointer;
+        }
+        .rail {
+          position: relative;
+          z-index: 3;
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          border-top: 1px solid rgba(255,255,255,0.15);
+          background: rgba(7,8,9,0.82);
+        }
+        .rail button {
+          position: relative;
+          border: 0;
+          border-right: 1px solid rgba(255,255,255,0.1);
+          background: transparent;
+          color: rgba(255,255,255,0.55);
+          font-family: inherit;
+          text-align: left;
+          padding: 13px 20px;
+          cursor: pointer;
+          transition: background 180ms ease, color 180ms ease;
+        }
+        .rail button:last-child { border-right: 0; }
+        .rail button[aria-current="true"] {
+          background: rgba(255,255,255,0.06);
+          color: #FFFFFF;
+        }
+        .rail button[aria-current="true"]::before {
+          content: "";
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 0;
+          height: 2.5px;
+          background: var(--taste-accent);
+          transform-origin: left center;
+          animation: progress 5s linear infinite;
+        }
+        .rail .num {
+          display: block;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.14em;
+          font-variant-numeric: tabular-nums;
+          margin-bottom: 3px;
+        }
+        .rail button[aria-current="true"] .num { color: var(--taste-accent); }
+        .rail .lbl {
+          font-size: 11.5px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+        }
+        @keyframes progress {
+          from { transform: scaleX(0); }
+          to { transform: scaleX(1); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .rail button[aria-current="true"]::before { animation: none; transform: scaleX(1); }
+        }
+      </style>
+      <div class="hero">
+        <!-- Full-bleed vector construction crane & structural steel blueprint scene -->
+        <svg class="scene" viewBox="0 0 920 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#14181E" />
+              <stop offset="55%" stop-color="#1F242C" />
+              <stop offset="100%" stop-color="#0A0C0F" />
+            </linearGradient>
+            <linearGradient id="amberGlow" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#F4AF1A" stop-opacity="0.28" />
+              <stop offset="65%" stop-color="#F4AF1A" stop-opacity="0.02" />
+            </linearGradient>
+            <pattern id="bpGrid" width="64" height="64" patternUnits="userSpaceOnUse">
+              <path d="M 64 0 L 0 0 0 64" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+            </pattern>
+          </defs>
+          <rect width="920" height="500" fill="url(#sky)" />
+          <rect width="920" height="500" fill="url(#bpGrid)" />
+          <circle cx="720" cy="140" r="240" fill="url(#amberGlow)" />
+          <!-- Structural high-rise frame silhouette -->
+          <g stroke="rgba(255,255,255,0.18)" stroke-width="1.2" fill="rgba(12,14,18,0.68)">
+            <rect x="440" y="130" width="210" height="310" />
+            <rect x="650" y="195" width="150" height="245" />
+            <path d="M440 190h210M440 250h210M440 310h210M440 370h210" />
+            <path d="M492 130v310M545 130v310M597 130v310" />
+            <path d="M650 255h150M650 315h150M650 375h150" />
+          </g>
+          <!-- Distant block massing -->
+          <rect x="85" y="250" width="180" height="190" fill="rgba(10,12,15,0.75)" stroke="rgba(255,255,255,0.1)" />
+          <rect x="265" y="210" width="110" height="230" fill="rgba(15,18,22,0.82)" stroke="rgba(255,255,255,0.12)" />
+          <!-- Tower crane mast + jib lattice -->
+          <g stroke="#F4AF1A" stroke-opacity="0.72" stroke-width="1.6" fill="none">
+            <path d="M350 440V82M372 440V82" />
+            <path d="M350 110l22 24M372 134l-22 24M350 158l22 24M372 182l-22 24M350 206l22 24M372 230l-22 24M350 254l22 24M372 278l-22 24" />
+            <path d="M220 96h530M220 114h530" />
+            <path d="M220 96l130-42M750 96L372 54" stroke-opacity="0.5" />
+            <path d="M245 96v18M285 96v18M325 96v18M410 96v18M470 96v18M530 96v18M590 96v18M650 96v18M710 96v18" stroke-opacity="0.55" />
+            <!-- Suspended hoist line & amber load bar -->
+            <line x1="600" y1="114" x2="600" y2="215" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1" />
+            <rect x="580" y="215" width="40" height="10" fill="#F4AF1A" fill-opacity="0.85" />
+          </g>
+          <!-- Architectural datum line -->
+          <line x1="36" y1="438" x2="884" y2="438" stroke="#F4AF1A" stroke-opacity="0.42" stroke-width="1" />
+        </svg>
+        <div class="scrim"></div>
+
+        <header class="topbar">
+          <div class="brand"><span class="brand-mark"></span>NORTHBEAM</div>
+          <nav class="nav">
+            <span>Home</span>
+            <span>About</span>
+            <span>Catalog</span>
+            <span>Projects</span>
+            <span>Contact</span>
+          </nav>
+          <button type="button" class="top-cta">Get Quote →</button>
+        </header>
+
+        <div class="hotspot-layer">
+          <div class="spot" style="top: 120px; left: 268px;" data-spot="0">
+            <button type="button" class="spot-btn" aria-expanded="false">
+              <span class="plus">+</span>
+              <span>Rigging &amp; Core</span>
+            </button>
+            <div class="spot-card">
+              <strong>Division 01</strong>
+              Reinforced foundations, tower anchor frames &amp; heavy civil erection.
+            </div>
+          </div>
+
+          <div class="spot" style="top: 196px; left: 530px;" data-spot="1" data-open="1">
+            <button type="button" class="spot-btn" aria-expanded="true">
+              <span class="plus">×</span>
+              <span>Steel Frame Envelope</span>
+            </button>
+            <div class="spot-card">
+              <strong>Division 03</strong>
+              Cantilever beams, wall glazing systems &amp; insulated facade panels.
+            </div>
+          </div>
+        </div>
+
+        <div class="lower">
+          <div>
+            <span class="kicker-rule"></span>
+            <div class="kicker" id="sig-kicker">01 / 04 · Heavy Contracting · Built to Last</div>
+            <h1 id="sig-headline">Engineered Frames.<br />Reliable Delivery.</h1>
+          </div>
+          <div class="right-col">
+            <p id="sig-sub">Full-cycle structural construction, envelope finishing, and site utilities coordinated from one engineering desk.</p>
+            <div class="cta-row">
+              <button type="button" class="btn-main">Estimate Cost →</button>
+              <button type="button" class="btn-ghost">Catalog</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rail" role="tablist" aria-label="Hero slide rail">
+          <button type="button" aria-current="true" data-slide="0">
+            <span class="num">01</span>
+            <span class="lbl">General Build</span>
+          </button>
+          <button type="button" data-slide="1">
+            <span class="num">02</span>
+            <span class="lbl">Structural Steel</span>
+          </button>
+          <button type="button" data-slide="2">
+            <span class="num">03</span>
+            <span class="lbl">Facades &amp; Fit-Out</span>
+          </button>
+          <button type="button" data-slide="3">
+            <span class="num">04</span>
+            <span class="lbl">Plant Utilities</span>
+          </button>
+        </div>
+      </div>
+    </template>
+
+    <!-- 5. BUTTONS & STATES -->
+    <template id="buttons" data-name="Button · angled bevel sweep, states" data-w="640">
+      <style>
+        :host {
+          background: var(--taste-ground);
+          color: var(--taste-ink);
+          padding: 28px;
+        }
+        .section {
+          display: flex;
+          flex-direction: column;
+          gap: 18px;
+        }
+        .row {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 12px;
+        }
+        .dark-tray {
+          padding: 18px;
+          background: var(--taste-dark);
+          display: flex;
+          flex-wrap: wrap;
+          gap: 12px;
+          align-items: center;
+        }
+        .btn {
+          position: relative;
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          min-height: 44px;
+          padding: 11px 30px 11px 22px;
+          border: 0;
+          overflow: hidden;
+          font-family: var(--taste-sans);
+          font-size: 13px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          white-space: nowrap;
+          cursor: pointer;
+          clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+          transition: transform 280ms var(--taste-ease-ui);
+        }
+        .btn .sweep {
+          position: absolute;
+          inset: 0 -8px;
+          transform: translateX(-102%) skewX(-18deg);
+          transition: transform 420ms var(--taste-ease-ui);
+          pointer-events: none;
+        }
+        .btn .ring {
+          position: absolute;
+          inset: 0;
+          z-index: 3;
+          clip-path: polygon(
+            evenodd, 0 0, 100% 0, calc(100% - 12px) 100%, 0 100%, 0 0,
+            1px 1px, 1px calc(100% - 1px), calc(100% - 12.8px) calc(100% - 1px), calc(100% - 1.4px) 1px, 1px 1px
+          );
+          pointer-events: none;
+          transition: background 260ms ease;
+        }
+        .btn .lbl { position: relative; z-index: 2; transition: color 220ms ease; }
+        .btn:hover .sweep, .btn.is-hover .sweep { transform: translateX(0) skewX(0); }
+        .btn:active { transform: scale(0.975); }
+        .btn:focus-visible, .btn.is-focus { outline: 2px solid var(--taste-accent); outline-offset: 3px; }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn:disabled:hover .sweep { transform: translateX(-102%) skewX(-18deg); }
+
+        .amber { background: var(--taste-accent); color: var(--taste-dark); }
+        .amber .sweep { background: var(--taste-dark); }
+        .amber .ring { background: var(--taste-accent); }
+        .amber:hover .ring, .amber.is-hover .ring { background: var(--taste-dark); }
+        .amber:hover .lbl, .amber.is-hover .lbl { color: #FFFFFF; }
+
+        .dark { background: var(--taste-dark); color: #FFFFFF; }
+        .dark .sweep { background: var(--taste-accent); }
+        .dark .ring { background: var(--taste-dark); }
+        .dark:hover .ring { background: var(--taste-accent); }
+        .dark:hover .lbl { color: var(--taste-dark); }
+
+        .outline-dark { background: #FFFFFF; color: var(--taste-dark); }
+        .outline-dark .sweep { background: var(--taste-accent); }
+        .outline-dark .ring { background: rgba(7,8,9,0.35); }
+        .outline-dark:hover .ring { background: var(--taste-accent); }
+
+        .outline-light { background: rgba(7,8,9,0.5); color: #FFFFFF; }
+        .outline-light .sweep { background: var(--taste-accent); }
+        .outline-light .ring { background: rgba(255,255,255,0.4); }
+        .outline-light:hover .ring { background: var(--taste-accent); }
+        .outline-light:hover .lbl { color: var(--taste-dark); }
+
+        .hint { font-size: 11px; color: var(--taste-ink-soft); }
+      </style>
+      <div class="section">
+        <div class="row">
+          <button type="button" class="btn amber"><span class="sweep"></span><span class="ring"></span><span class="lbl">Primary Rest →</span></button>
+          <button type="button" class="btn amber is-hover"><span class="sweep"></span><span class="ring"></span><span class="lbl">Hover Sweep →</span></button>
+          <button type="button" class="btn amber is-focus"><span class="sweep"></span><span class="ring"></span><span class="lbl">Focus Ring</span></button>
+          <button type="button" class="btn amber" disabled><span class="sweep"></span><span class="ring"></span><span class="lbl">Disabled</span></button>
+        </div>
+        <div class="row">
+          <button type="button" class="btn dark"><span class="sweep"></span><span class="ring"></span><span class="lbl">Dark Action →</span></button>
+          <button type="button" class="btn outline-dark"><span class="sweep"></span><span class="ring"></span><span class="lbl">Outline Dark →</span></button>
+        </div>
+        <div class="dark-tray">
+          <button type="button" class="btn outline-light"><span class="sweep"></span><span class="ring"></span><span class="lbl">Outline Light →</span></button>
+          <button type="button" class="btn amber"><span class="sweep"></span><span class="ring"></span><span class="lbl">On Dark Ground →</span></button>
+        </div>
+        <div class="hint">Hover any button above to test the real -18deg skewed fill sweep.</div>
+      </div>
+    </template>
+
+    <!-- 6. SECTION LABEL & BLUEPRINT RULE -->
+    <template id="section-label" data-name="Header · blueprint kicker & hairline rule" data-w="460">
+      <style>
+        :host {
+          background: var(--taste-ground);
+        }
+        .light {
+          padding: 26px 28px;
+          background: var(--taste-surface);
+          color: var(--taste-ink);
+        }
+        .dark {
+          padding: 26px 28px;
+          background: var(--taste-dark);
+          color: #FFFFFF;
+        }
+        .rule { display: block; width: 48px; height: 2px; background: var(--taste-accent); margin-bottom: 10px; }
+        .kicker {
+          margin: 0 0 10px;
+          font-size: 12px;
+          font-weight: 700;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: var(--taste-ink-soft);
+          font-variant-numeric: tabular-nums;
+        }
+        .dark .kicker { color: var(--taste-accent); }
+        h2 {
+          margin: 0 0 18px;
+          font-size: 28px;
+          font-weight: 700;
+          line-height: 1.05;
+          letter-spacing: -0.02em;
+          text-transform: uppercase;
+        }
+        .hairline { height: 1px; width: 100%; background: var(--taste-line); }
+        .dark .hairline { background: var(--taste-line-dark); }
+      </style>
+      <div class="light">
+        <span class="rule"></span>
+        <p class="kicker">01 · Core Capabilities</p>
+        <h2>Structural Contracting</h2>
+        <div class="hairline"></div>
+      </div>
+      <div class="dark">
+        <span class="rule"></span>
+        <p class="kicker">02 · Engineering Standards</p>
+        <h2>Built for Heavy Loads</h2>
+        <div class="hairline"></div>
+      </div>
+    </template>
+
+    <!-- 7. SPEC-DRIVEN CATALOG CARD -->
+    <template id="catalog-card" data-name="Card · spec-driven division tile" data-w="380">
+      <style>
+        :host {
+          background: var(--taste-ground);
+          padding: 24px;
+        }
+        .card {
+          position: relative;
+          background: rgba(238,237,234,0.55);
+          clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%);
+          transition: transform 280ms var(--taste-ease-ui), background 260ms ease;
+        }
+        .card:hover { transform: translateY(-4px); background: rgba(238,237,234,0.88); }
+        .card-ring {
+          position: absolute;
+          inset: 0;
+          z-index: 4;
+          pointer-events: none;
+          background: rgba(7,8,9,0.16);
+          clip-path: polygon(
+            evenodd, 0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%, 0 0,
+            1px 1px, 1px calc(100% - 1px), calc(100% - 28.4px) calc(100% - 1px), calc(100% - 1px) calc(100% - 28.4px), calc(100% - 1px) 1px, 1px 1px
+          );
+        }
+        .media {
+          height: 168px;
+          background: #101216;
+          overflow: hidden;
+        }
+        .media svg { width: 100%; height: 100%; display: block; }
+        .body { padding: 20px; }
+        .meta {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          font-size: 11.5px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: var(--taste-ink-soft);
+          font-variant-numeric: tabular-nums;
+        }
+        .meta strong { color: var(--taste-ink); }
+        .icon-box {
+          width: 30px;
+          height: 30px;
+          background: #FFFFFF;
+          display: grid;
+          place-items: center;
+          clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
+        }
+        h3 {
+          margin: 12px 0 14px;
+          font-size: 19px;
+          font-weight: 700;
+          line-height: 1.2;
+          letter-spacing: -0.015em;
+          text-transform: uppercase;
+          color: var(--taste-ink);
+        }
+        dl {
+          margin: 0;
+          border-top: 1px solid var(--taste-line);
+          border-bottom: 1px solid var(--taste-line);
+        }
+        .spec {
+          display: flex;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 8px 0;
+          border-bottom: 1px solid rgba(7,8,9,0.09);
+          font-size: 12px;
+        }
+        .spec:last-child { border-bottom: 0; }
+        dt { color: var(--taste-ink-soft); }
+        dd { margin: 0; font-weight: 700; color: var(--taste-ink); font-variant-numeric: tabular-nums; }
+        .foot {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 12px 20px;
+          background: rgba(255,255,255,0.86);
+          border-top: 1px solid var(--taste-line);
+        }
+        .link {
+          font-size: 12px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          color: var(--taste-ink);
+          text-decoration: none;
+        }
+        .qbtn {
+          border: 0;
+          background: var(--taste-accent);
+          color: var(--taste-dark);
+          font-family: inherit;
+          font-size: 11.5px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.07em;
+          padding: 9px 22px 9px 14px;
+          clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+          cursor: pointer;
+        }
+      </style>
+      <article class="card">
+        <span class="card-ring"></span>
+        <div class="media">
+          <svg viewBox="0 0 340 168" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="340" height="168" fill="#101318" />
+            <g stroke="rgba(255,255,255,0.07)" stroke-width="1">
+              <path d="M0 32h340M0 64h340M0 96h340M0 128h340M48 0v168M112 0v168M176 0v168M240 0v168M304 0v168" />
+            </g>
+            <!-- Vector structural truss elevation -->
+            <g stroke="#F4AF1A" stroke-width="1.6" fill="none">
+              <path d="M36 132h268M36 52h268M36 52v80M304 52v80" />
+              <path d="M36 132l45-80 44 80 45-80 45 80 44-80 45 80" stroke-opacity="0.72" />
+            </g>
+            <rect x="36" y="132" width="268" height="8" fill="#F4AF1A" fill-opacity="0.24" />
+            <line x1="36" y1="36" x2="304" y2="36" stroke="rgba(255,255,255,0.4)" stroke-dasharray="4 4" />
+          </svg>
+        </div>
+        <div class="body">
+          <div class="meta">
+            <span><strong>04</strong> · 10 Scopes</span>
+            <span class="icon-box" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#070809" stroke-width="1.8" stroke-linecap="square">
+                <rect x="4" y="4" width="16" height="16" />
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 4v4M12 16v4M4 12h4M16 12h4" />
+              </svg>
+            </span>
+          </div>
+          <h3>Long-Span Steel Trusses</h3>
+          <dl>
+            <div class="spec"><dt>Primary</dt><dd>Structural Fabrication</dd></div>
+            <div class="spec"><dt>Secondary</dt><dd>Crane Erection &amp; Bolt-Up</dd></div>
+            <div class="spec"><dt>Planning Rate</dt><dd>$44–$68 / sq ft</dd></div>
+          </dl>
+        </div>
+        <div class="foot">
+          <a href="#details" class="link">Details →</a>
+          <button type="button" class="qbtn">Get Quote</button>
+        </div>
+      </article>
+    </template>
+
+    <!-- 8. WORKFLOW TABS -->
+    <template id="tabs-workflow" data-name="Tabs · 5-stage workflow switcher" data-w="680">
+      <style>
+        :host {
+          background: var(--taste-ground);
+          color: var(--taste-ink);
+          padding: 28px;
+        }
+        .tabs {
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          gap: 10px;
+        }
+        .tab {
+          position: relative;
+          border: 0;
+          padding: 13px 12px;
+          text-align: left;
+          font-family: var(--taste-sans);
+          cursor: pointer;
+          background: rgba(238,237,234,0.65);
+          color: var(--taste-ink);
+          clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+          transition: background 180ms ease, color 180ms ease;
+        }
+        .tab::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          background: rgba(7,8,9,0.16);
+          clip-path: polygon(evenodd, 0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%, 0 0, 1px 1px, 1px calc(100% - 1px), calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) 12.4px, calc(100% - 12.4px) 1px, 1px 1px);
+        }
+        .tab[aria-selected="true"] {
+          background: var(--taste-dark);
+          color: #FFFFFF;
+        }
+        .tab[aria-selected="true"]::after { background: var(--taste-accent); }
+        .tab:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 3px; }
+        .num {
+          display: block;
+          font-size: 10.5px;
+          font-weight: 700;
+          letter-spacing: 0.1em;
+          color: var(--taste-ink-soft);
+          font-variant-numeric: tabular-nums;
+        }
+        .tab[aria-selected="true"] .num { color: var(--taste-accent); }
+        .title {
+          display: block;
+          margin-top: 5px;
+          font-size: 12.5px;
+          font-weight: 700;
+          text-transform: uppercase;
+        }
+        .panel {
+          margin-top: 14px;
+          padding: 18px 20px;
+          background: rgba(238,237,234,0.45);
+          border: 1px solid var(--taste-line);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+        }
+        .panel strong {
+          display: block;
+          font-size: 11px;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: var(--taste-ink-soft);
+          font-variant-numeric: tabular-nums;
+        }
+        .panel p { margin: 5px 0 0; font-size: 14px; line-height: 1.5; }
+        .cta {
+          border: 0;
+          background: var(--taste-accent);
+          color: var(--taste-dark);
+          font-family: inherit;
+          font-size: 11.5px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          padding: 10px 22px 10px 14px;
+          white-space: nowrap;
+          clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+          cursor: pointer;
+        }
+      </style>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab" role="tab" aria-selected="true" data-idx="0"><span class="num">STAGE 01</span><span class="title">Survey</span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-idx="1"><span class="num">STAGE 02</span><span class="title">Engineer</span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-idx="2"><span class="num">STAGE 03</span><span class="title">Procure</span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-idx="3"><span class="num">STAGE 04</span><span class="title">Erect</span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-idx="4"><span class="num">STAGE 05</span><span class="title">Handover</span></button>
+      </div>
+      <div class="panel" id="wf-panel">
+        <div>
+          <strong id="wf-step">01 · Survey</strong>
+          <p id="wf-desc">Verify site elevations, soil bearing reports, and crane access clearances before design lock.</p>
+        </div>
+        <button type="button" class="cta">Discuss Phase →</button>
+      </div>
+    </template>
+
+    <!-- 9. CORNERS, BEVELS & BLUEPRINT DEPTH -->
+    <template id="bevel-surfaces" data-name="Corners & depth · bevel cuts & blueprint grid" data-w="640">
+      <style>
+        :host {
+          background: var(--taste-surface);
+          color: var(--taste-ink);
+          padding: 28px;
+        }
+        .grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 14px;
+        }
+        .tile {
+          position: relative;
+          height: 102px;
+          padding: 14px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          font-size: 11.5px;
+          font-weight: 700;
+          letter-spacing: 0.05em;
+          text-transform: uppercase;
+        }
+        .tile span { font-size: 11px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--taste-ink-soft); }
+        .tr {
+          background: #FFFFFF;
+          clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+        }
+        .tr::after {
+          content: ""; position: absolute; inset: 0; background: rgba(7,8,9,0.22); pointer-events: none;
+          clip-path: polygon(evenodd, 0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%, 0 0, 1px 1px, 1px calc(100% - 1px), calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) 14.4px, calc(100% - 14.4px) 1px, 1px 1px);
+        }
+        .btn-cut {
+          background: var(--taste-accent);
+          color: var(--taste-dark);
+          clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+        }
+        .btn-cut span { color: rgba(7,8,9,0.75); }
+        .panel-cut {
+          background: var(--taste-dark);
+          color: #FFFFFF;
+          clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%);
+        }
+        .panel-cut span { color: rgba(255,255,255,0.68); }
+        .slash {
+          background: var(--taste-dark);
+          color: var(--taste-accent);
+          padding-left: 26px;
+          clip-path: polygon(16% 0, 100% 0, 84% 100%, 0 100%);
+        }
+        .slash span { color: rgba(255,255,255,0.75); }
+        .bp-light {
+          background: #FFFFFF;
+          border: 1px solid var(--taste-line);
+          background-image:
+            linear-gradient(to right, rgba(7,8,9,0.055) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(7,8,9,0.055) 1px, transparent 1px);
+          background-size: 32px 32px;
+        }
+        .bp-dark {
+          background: var(--taste-dark);
+          color: #FFFFFF;
+          background-image:
+            linear-gradient(to right, rgba(255,255,255,0.07) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255,255,255,0.07) 1px, transparent 1px);
+          background-size: 32px 32px;
+        }
+        .bp-dark span { color: rgba(255,255,255,0.7); }
+      </style>
+      <div class="grid">
+        <div class="tile tr">clip-angle-tr<span>14px top-right · 1px evenodd ring</span></div>
+        <div class="tile btn-cut">clip-angle-btn<span>12px bottom-right slant</span></div>
+        <div class="tile panel-cut">clip-angle-panel<span>28px bottom-right chamfer</span></div>
+        <div class="tile slash">clip-angle-slash<span>16% skewed badge cut</span></div>
+        <div class="tile bp-light">blueprint-grid-light<span>64px grid · 5.5% black</span></div>
+        <div class="tile bp-dark">blueprint-grid-dark<span>64px grid · 7% white</span></div>
+      </div>
+    </template>
+
+    <!-- 10. FORM INPUTS & RANGE ESTIMATOR CONTROLS -->
+    <template id="inputs-controls" data-name="Form · hairline inputs & area estimator control" data-w="580">
+      <style>
+        :host {
+          background: var(--taste-ground);
+          color: var(--taste-ink);
+          padding: 28px;
+        }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        label {
+          display: block;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          margin-bottom: 6px;
+        }
+        input[type="text"], input[type="number"], select {
+          width: 100%;
+          border: 1px solid rgba(7,8,9,0.25);
+          background: #FFFFFF;
+          color: var(--taste-ink);
+          font-family: var(--taste-sans);
+          font-size: 14px;
+          padding: 10px 12px;
+          border-radius: 0;
+          transition: border-color 180ms ease;
+        }
+        input:focus-visible, select:focus-visible {
+          border-color: var(--taste-ink);
+          outline: 2px solid var(--taste-accent);
+          outline-offset: 2px;
+        }
+        .range-box {
+          margin-top: 18px;
+          padding: 16px;
+          background: rgba(238,237,234,0.55);
+          border: 1px solid var(--taste-line);
+        }
+        .range-top {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 10px;
+        }
+        .range-val {
+          font-size: 18px;
+          font-weight: 700;
+          font-variant-numeric: tabular-nums;
+        }
+        input[type="range"] {
+          width: 100%;
+          accent-color: #F4AF1A;
+          cursor: pointer;
+        }
+        .scopes {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+          margin-top: 16px;
+        }
+        .chk {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 10px 12px;
+          border: 1px solid rgba(7,8,9,0.16);
+          background: #FFFFFF;
+          font-size: 12.5px;
+          font-weight: 700;
+          cursor: pointer;
+          text-transform: none;
+          letter-spacing: 0;
+          margin: 0;
+        }
+        .chk[data-on="1"] {
+          border-color: var(--taste-ink);
+          background: rgba(244,175,26,0.2);
+        }
+        .box {
+          width: 15px;
+          height: 15px;
+          border: 1px solid rgba(7,8,9,0.35);
+          display: grid;
+          place-items: center;
+          font-size: 11px;
+          background: #FFFFFF;
+        }
+        .chk[data-on="1"] .box {
+          background: var(--taste-dark);
+          border-color: var(--taste-dark);
+          color: var(--taste-accent);
+        }
+      </style>
+      <div class="grid">
+        <div>
+          <label for="f-name">Project Name *</label>
+          <input id="f-name" type="text" placeholder="North Pier Warehouse" />
+        </div>
+        <div>
+          <label for="f-sector">Sector *</label>
+          <select id="f-sector">
+            <option>Commercial Facility</option>
+            <option>Industrial Plant</option>
+            <option>Infrastructure Network</option>
+          </select>
+        </div>
+      </div>
+      <div class="range-box">
+        <div class="range-top">
+          <label for="f-area" style="margin:0">Estimated Area (sq ft)</label>
+          <span class="range-val" id="area-readout">4,500 sq ft</span>
+        </div>
+        <input id="f-area" type="range" min="500" max="25000" step="250" value="4500" />
+      </div>
+      <div class="scopes">
+        <button type="button" class="chk" data-on="1"><span class="box">✓</span><span>Substructure &amp; Slabs</span></button>
+        <button type="button" class="chk" data-on="0"><span class="box"></span><span>Curtain Wall Glazing</span></button>
+      </div>
+    </template>
+
+    <!-- 11. MOTION DEMOS -->
+    <template id="motion" data-name="Motion · line draw, skew sweep & progress bar" data-w="640">
+      <style>
+        :host {
+          background: var(--taste-dark);
+          color: #FFFFFF;
+          padding: 26px 28px;
+        }
+        .top {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 18px;
+          border-bottom: 1px solid rgba(255,255,255,0.12);
+          padding-bottom: 12px;
+        }
+        .top span {
+          font-size: 11.5px;
+          font-weight: 700;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: var(--taste-accent);
+        }
+        .toggle {
+          border: 1px solid rgba(255,255,255,0.28);
+          background: transparent;
+          color: #FFFFFF;
+          font-family: var(--taste-sans);
+          font-size: 11px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          padding: 6px 12px;
+          cursor: pointer;
+        }
+        .toggle:hover { border-color: var(--taste-accent); color: var(--taste-accent); }
+        .lanes { display: flex; flex-direction: column; gap: 18px; }
+        .lane-label {
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: rgba(255,255,255,0.68);
+          margin-bottom: 7px;
+        }
+        .track-line {
+          height: 2px;
+          background: rgba(255,255,255,0.12);
+          overflow: hidden;
+        }
+        .fill-line {
+          height: 100%;
+          background: var(--taste-accent);
+          transform-origin: left center;
+          animation: drawLine 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+        .mask-box {
+          overflow: hidden;
+          height: 30px;
+          display: flex;
+          align-items: center;
+        }
+        .mask-text {
+          font-size: 20px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: -0.015em;
+          animation: riseMask 3.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+        }
+        .sweep-track {
+          position: relative;
+          height: 40px;
+          width: 240px;
+          overflow: hidden;
+          background: var(--taste-accent);
+          color: var(--taste-dark);
+          clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+          display: flex;
+          align-items: center;
+          padding-left: 18px;
+          font-size: 12px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+        }
+        .sweep-bar {
+          position: absolute;
+          inset: 0 -10px;
+          background: #FFFFFF;
+          opacity: 0.45;
+          animation: skewSweep 3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+        .paused .fill-line, .paused .mask-text, .paused .sweep-bar {
+          animation-play-state: paused;
+        }
+        @keyframes drawLine {
+          0% { transform: scaleX(0); opacity: 1; }
+          40%, 82% { transform: scaleX(1); opacity: 1; }
+          100% { transform: scaleX(1); opacity: 0.15; }
+        }
+        @keyframes riseMask {
+          0% { transform: translateY(110%); opacity: 0; }
+          25%, 78% { transform: translateY(0); opacity: 1; }
+          100% { transform: translateY(-20%); opacity: 0; }
+        }
+        @keyframes skewSweep {
+          0% { transform: translateX(-110%) skewX(-18deg); }
+          36%, 72% { transform: translateX(0) skewX(0); }
+          100% { transform: translateX(110%) skewX(-18deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .fill-line, .mask-text, .sweep-bar { animation: none; transform: none; opacity: 1; }
+        }
+      </style>
+      <div id="motion-root">
+        <div class="top">
+          <span>Active Loop · Reduced-Motion Safe</span>
+          <button type="button" class="toggle" id="motion-toggle">Pause</button>
+        </div>
+        <div class="lanes">
+          <div>
+            <div class="lane-label">Blueprint Rule Draw · scaleX 0→1 · 650ms ease-ui</div>
+            <div class="track-line"><div class="fill-line"></div></div>
+          </div>
+          <div>
+            <div class="lane-label">Masked Headline Rise · translateY 100%→0 · 500ms ease</div>
+            <div class="mask-box"><div class="mask-text">Spanning Heavy Structural Loads</div></div>
+          </div>
+          <div>
+            <div class="lane-label">Bevel Fill Sweep · -18deg skew · 420ms ease-ui</div>
+            <div class="sweep-track"><span class="sweep-bar"></span><span>Hover Sweep Demo →</span></div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- 12. APPLICATION: NEW ARTIFACT IN THIS EXACT TASTE -->
+    <template id="application" data-name="Application · tower crane dispatch confirmation dialog" data-w="540">
+      <style>
+        :host {
+          background: var(--taste-surface);
+          padding: 28px;
+        }
+        .dialog {
+          position: relative;
+          background: var(--taste-dark);
+          color: #FFFFFF;
+          padding: 26px;
+          clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%);
+          background-image:
+            linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px);
+          background-size: 64px 64px;
+        }
+        .ring {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          background: rgba(244,175,26,0.52);
+          clip-path: polygon(
+            evenodd, 0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%, 0 0,
+            1px 1px, 1px calc(100% - 1px), calc(100% - 28.4px) calc(100% - 1px), calc(100% - 1px) calc(100% - 28.4px), calc(100% - 1px) 1px, 1px 1px
+          );
+        }
+        .head {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          gap: 16px;
+          padding-bottom: 16px;
+          border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+        .kicker {
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: var(--taste-accent);
+          font-variant-numeric: tabular-nums;
+          margin-bottom: 6px;
+        }
+        h3 {
+          margin: 0;
+          font-size: 22px;
+          font-weight: 700;
+          line-height: 1.08;
+          letter-spacing: -0.02em;
+          text-transform: uppercase;
+        }
+        .close {
+          width: 34px;
+          height: 34px;
+          border: 1px solid rgba(255,255,255,0.22);
+          background: transparent;
+          color: #FFFFFF;
+          cursor: pointer;
+          font-size: 16px;
+        }
+        .close:hover { border-color: var(--taste-accent); color: var(--taste-accent); }
+        dl {
+          margin: 18px 0;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 14px 20px;
+        }
+        dt {
+          font-size: 10.5px;
+          font-weight: 700;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          color: rgba(255,255,255,0.58);
+        }
+        dd {
+          margin: 4px 0 0;
+          font-size: 14px;
+          font-weight: 700;
+          font-variant-numeric: tabular-nums;
+        }
+        .note {
+          padding: 11px 14px;
+          border: 1px solid rgba(255,255,255,0.15);
+          background: rgba(255,255,255,0.04);
+          font-size: 12px;
+          line-height: 1.5;
+          color: rgba(255,255,255,0.78);
+        }
+        .actions {
+          margin-top: 20px;
+          display: flex;
+          gap: 10px;
+          justify-content: flex-end;
+        }
+        .btn-sec {
+          border: 1px solid rgba(255,255,255,0.28);
+          background: transparent;
+          color: #FFFFFF;
+          font-family: inherit;
+          font-size: 12px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          padding: 11px 20px;
+          cursor: pointer;
+        }
+        .btn-pri {
+          border: 0;
+          background: var(--taste-accent);
+          color: var(--taste-dark);
+          font-family: inherit;
+          font-size: 12px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          padding: 11px 26px 11px 18px;
+          clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 100%, 0 100%);
+          cursor: pointer;
+        }
+        .btn-pri:hover { background: #FFFFFF; }
+        .status {
+          display: none;
+          margin-top: 12px;
+          font-size: 12px;
+          color: var(--taste-accent);
+          font-weight: 700;
+        }
+      </style>
+      <div class="dialog" role="dialog" aria-labelledby="dlg-title">
+        <span class="ring"></span>
+        <div class="head">
+          <div>
+            <div class="kicker">Dispatch Window · Ref NB-408</div>
+            <h3 id="dlg-title">Confirm Crane Mobilization</h3>
+          </div>
+          <button type="button" class="close" aria-label="Dismiss dialog">×</button>
+        </div>
+        <dl>
+          <div><dt>Unit Allocation</dt><dd>Flat-Top 32T · Jib 70m</dd></div>
+          <div><dt>Arrival Slot</dt><dd>24 Jan · 05:30 Local</dd></div>
+          <div><dt>Rigging Crew</dt><dd>6 Certified Technicians</dd></div>
+          <div><dt>Anchor Foundation</dt><dd>Block B · Inspected</dd></div>
+        </dl>
+        <div class="note">
+          Permit clearance and mobile assist crane staging must remain clear 12 hours before mast erection begins.
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-sec">Reschedule</button>
+          <button type="button" class="btn-pri" id="dlg-confirm">Confirm Dispatch →</button>
+        </div>
+        <div class="status" id="dlg-status">Mobilization slot locked. Crew schedule sent to site engineer.</div>
+      </div>
+    </template>
+
+    <!-- Piece interactive scripts -->
+    <script>
+      taste.setup("signature", (root) => {
+        const slides = [
+          { k: "01 / 04 · Heavy Contracting · Built to Last", h: "Engineered Frames.<br />Reliable Delivery.", p: "Full-cycle structural construction, envelope finishing, and site utilities coordinated from one engineering desk." },
+          { k: "02 / 04 · Structural Steel · Built to Last", h: "Long-Span Steel.<br />Exact Tolerances.", p: "Fabrication, crane rigging, and anchor frame commissioning for industrial plants and high-rise cores." },
+          { k: "03 / 04 · Facades & Fit-Out · Built to Last", h: "Clean Envelopes.<br />Lasting Finishes.", p: "Curtain wall glazing, stone cladding, acoustic ceilings, and custom architectural millwork." },
+          { k: "04 / 04 · Plant Utilities · Built to Last", h: "Power, Water &amp; Air.<br />Fully Coordinated.", p: "Integrated HVAC ductwork, distribution switchgear, and underground drainage networks." },
+        ];
+        const kicker = root.getElementById("sig-kicker");
+        const headline = root.getElementById("sig-headline");
+        const sub = root.getElementById("sig-sub");
+        const railBtns = root.querySelectorAll(".rail button");
+        railBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.slide);
+            const s = slides[idx];
+            if (!s) return;
+            railBtns.forEach((b) => b.removeAttribute("aria-current"));
+            btn.setAttribute("aria-current", "true");
+            kicker.textContent = s.k;
+            headline.innerHTML = s.h;
+            sub.textContent = s.p;
+          });
+        });
+
+        const spots = root.querySelectorAll(".spot");
+        spots.forEach((spot) => {
+          const btn = spot.querySelector(".spot-btn");
+          const plus = spot.querySelector(".plus");
+          btn.addEventListener("click", () => {
+            const isOpen = spot.dataset.open === "1";
+            spots.forEach((other) => {
+              other.dataset.open = "0";
+              other.querySelector(".spot-btn").setAttribute("aria-expanded", "false");
+              other.querySelector(".plus").textContent = "+";
+            });
+            if (!isOpen) {
+              spot.dataset.open = "1";
+              btn.setAttribute("aria-expanded", "true");
+              plus.textContent = "×";
+            }
+          });
+        });
+      });
+
+      taste.setup("tabs-workflow", (root) => {
+        const stages = [
+          { s: "01 · Survey", d: "Verify site elevations, soil bearing reports, and crane access clearances before design lock." },
+          { s: "02 · Engineer", d: "Issue shop drawings, load schedules, and coordinated civil-to-MEP clash resolution packages." },
+          { s: "03 · Procure", d: "Source structural steel, certified glazing, and utility switchgear against the master timeline." },
+          { s: "04 · Erect", d: "Mobilize site crews, lifting plant, and inspectors to execute slabs, frames, and envelopes safely." },
+          { s: "05 · Handover", d: "Commission systems, close punch lists, and deliver maintenance manuals with warranty records." },
+        ];
+        const tabs = root.querySelectorAll(".tab");
+        const step = root.getElementById("wf-step");
+        const desc = root.getElementById("wf-desc");
+        tabs.forEach((tab) => {
+          tab.addEventListener("click", () => {
+            const idx = Number(tab.dataset.idx);
+            const item = stages[idx];
+            if (!item) return;
+            tabs.forEach((t) => t.setAttribute("aria-selected", "false"));
+            tab.setAttribute("aria-selected", "true");
+            step.textContent = item.s;
+            desc.textContent = item.d;
+          });
+        });
+      });
+
+      taste.setup("inputs-controls", (root) => {
+        const range = root.getElementById("f-area");
+        const readout = root.getElementById("area-readout");
+        range.addEventListener("input", () => {
+          readout.textContent = `${Number(range.value).toLocaleString("en-US")} sq ft`;
+        });
+        root.querySelectorAll(".chk").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const next = btn.dataset.on === "1" ? "0" : "1";
+            btn.dataset.on = next;
+            btn.querySelector(".box").textContent = next === "1" ? "✓" : "";
+          });
+        });
+      });
+
+      taste.setup("motion", (root) => {
+        const container = root.getElementById("motion-root");
+        const toggle = root.getElementById("motion-toggle");
+        toggle.addEventListener("click", () => {
+          const paused = container.classList.toggle("paused");
+          toggle.textContent = paused ? "Play" : "Pause";
+        });
+      });
+
+      taste.setup("application", (root) => {
+        const btn = root.getElementById("dlg-confirm");
+        const status = root.getElementById("dlg-status");
+        btn.addEventListener("click", () => {
+          status.style.display = "block";
+          btn.textContent = "Confirmed ✓";
+        });
+      });
+    </script>
+  </body>
+</html>

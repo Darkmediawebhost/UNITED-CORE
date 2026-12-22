@@ -1,0 +1,8 @@
+{
+  "name": "UNITED CORE — General Contracting & Integrated Construction Solutions",
+  "description": "UNITED CORE Establishment for General Contracting delivers civil construction, architectural finishing, joinery, specialized installations, utility integration, materials supply, manpower, and maintenance solutions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

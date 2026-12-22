@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="BUILDING MATERIALS SUPPLY">
+  <defs>
+    <pattern id="grid-DISC 06" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#070809" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="wash-DISC 06" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EEEDEA"/>
+      <stop offset="100%" stop-color="#E1DFDA"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#wash-DISC 06)"/>
+  <rect width="1200" height="800" fill="url(#grid-DISC 06)"/>
+  <g stroke="#070809" stroke-opacity="0.16" stroke-width="1">
+    <line x1="48" y1="48" x2="1152" y2="48"/>
+    <line x1="48" y1="752" x2="1152" y2="752"/>
+    <line x1="48" y1="48" x2="48" y2="752"/>
+    <line x1="1152" y1="48" x2="1152" y2="752"/>
+  </g>
+  
+    <g fill="none" stroke="#070809" stroke-opacity="0.25" stroke-width="2">
+      <polygon points="220,560 480,560 540,480 280,480"/>
+      <polygon points="220,450 480,450 540,370 280,370"/>
+      <polygon points="220,340 480,340 540,260 280,260"/>
+      <rect x="620" y="200" width="340" height="360"/>
+      <line x1="620" y1="320" x2="960" y2="320"/><line x1="620" y1="440" x2="960" y2="440"/>
+    </g>
+    <polygon points="220,230 480,230 540,150 280,150" fill="#F4AF1A"/>
+    <rect x="620" y="510" width="340" height="50" fill="#070809"/>
+  
+  <g transform="translate(64, 716)">
+    <polygon points="0,0 164,0 152,24 0,24" fill="#F4AF1A"/>
+    <text x="12" y="16" font-family="sans-serif" font-size="11" font-weight="700" letter-spacing="1.4" fill="#070809">DISC 06</text>
+    <text x="0" y="46" font-family="sans-serif" font-size="15" font-weight="600" fill="#070809" fill-opacity="0.88">BUILDING MATERIALS SUPPLY</text>
+  </g>
+</svg>

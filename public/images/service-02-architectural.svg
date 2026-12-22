@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="ARCHITECTURAL & FINISHING WORKS">
+  <defs>
+    <pattern id="grid-DISC 02" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#070809" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="wash-DISC 02" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EEEDEA"/>
+      <stop offset="100%" stop-color="#E1DFDA"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#wash-DISC 02)"/>
+  <rect width="1200" height="800" fill="url(#grid-DISC 02)"/>
+  <g stroke="#070809" stroke-opacity="0.16" stroke-width="1">
+    <line x1="48" y1="48" x2="1152" y2="48"/>
+    <line x1="48" y1="752" x2="1152" y2="752"/>
+    <line x1="48" y1="48" x2="48" y2="752"/>
+    <line x1="1152" y1="48" x2="1152" y2="752"/>
+  </g>
+  
+    <g fill="none" stroke="#070809" stroke-opacity="0.24" stroke-width="1.8">
+      <rect x="200" y="140" width="800" height="480"/>
+      <line x1="300" y1="140" x2="300" y2="620"/><line x1="400" y1="140" x2="400" y2="620"/>
+      <line x1="500" y1="140" x2="500" y2="620"/><line x1="600" y1="140" x2="600" y2="620"/>
+      <line x1="700" y1="140" x2="700" y2="620"/><line x1="800" y1="140" x2="800" y2="620"/>
+      <line x1="900" y1="140" x2="900" y2="620"/>
+    </g>
+    <polygon points="200,140 600,140 480,620 200,620" fill="#070809" fill-opacity="0.06"/>
+    <polygon points="600,260 920,260 860,520 540,520" fill="#F4AF1A" fill-opacity="0.85"/>
+  
+  <g transform="translate(64, 716)">
+    <polygon points="0,0 164,0 152,24 0,24" fill="#F4AF1A"/>
+    <text x="12" y="16" font-family="sans-serif" font-size="11" font-weight="700" letter-spacing="1.4" fill="#070809">DISC 02</text>
+    <text x="0" y="46" font-family="sans-serif" font-size="15" font-weight="600" fill="#070809" fill-opacity="0.88">ARCHITECTURAL & FINISHING WORKS</text>
+  </g>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="MANPOWER & EQUIPMENT SOLUTIONS">
+  <defs>
+    <pattern id="grid-DISC 07" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="wash-DISC 07" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070809"/>
+      <stop offset="100%" stop-color="#121519"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#wash-DISC 07)"/>
+  <rect width="1200" height="800" fill="url(#grid-DISC 07)"/>
+  <g stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1">
+    <line x1="48" y1="48" x2="1152" y2="48"/>
+    <line x1="48" y1="752" x2="1152" y2="752"/>
+    <line x1="48" y1="48" x2="48" y2="752"/>
+    <line x1="1152" y1="48" x2="1152" y2="752"/>
+  </g>
+  
+    <g fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="2">
+      <rect x="200" y="540" width="800" height="60"/>
+      <polyline points="280,540 360,200 440,540"/>
+      <line x1="200" y1="200" x2="960" y2="200"/>
+      <line x1="360" y1="200" x2="840" y2="380"/>
+      <rect x="780" y="380" width="120" height="90"/>
+    </g>
+    <polygon points="200,200 380,200 350,240 200,240" fill="#F4AF1A"/>
+    <rect x="780" y="380" width="120" height="20" fill="#F4AF1A"/>
+  
+  <g transform="translate(64, 716)">
+    <polygon points="0,0 164,0 152,24 0,24" fill="#F4AF1A"/>
+    <text x="12" y="16" font-family="sans-serif" font-size="11" font-weight="700" letter-spacing="1.4" fill="#070809">DISC 07</text>
+    <text x="0" y="46" font-family="sans-serif" font-size="15" font-weight="600" fill="#FFFFFF" fill-opacity="0.88">MANPOWER & EQUIPMENT SOLUTIONS</text>
+  </g>
+</svg>

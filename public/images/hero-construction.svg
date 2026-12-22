@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" role="img" aria-label="UNITED CORE — INTEGRATED STRUCTURAL FRAME">
+  <defs>
+    <pattern id="grid-SITE PLATE 00" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="wash-SITE PLATE 00" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070809"/>
+      <stop offset="100%" stop-color="#121519"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#wash-SITE PLATE 00)"/>
+  <rect width="1600" height="1000" fill="url(#grid-SITE PLATE 00)"/>
+  <g stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1">
+    <line x1="48" y1="48" x2="1552" y2="48"/>
+    <line x1="48" y1="952" x2="1552" y2="952"/>
+    <line x1="48" y1="48" x2="48" y2="952"/>
+    <line x1="1552" y1="48" x2="1552" y2="952"/>
+  </g>
+  
+    <g fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5">
+      <rect x="240" y="220" width="960" height="580"/>
+      <line x1="240" y1="365" x2="1200" y2="365"/>
+      <line x1="240" y1="510" x2="1200" y2="510"/>
+      <line x1="240" y1="655" x2="1200" y2="655"/>
+      <line x1="480" y1="220" x2="480" y2="800"/>
+      <line x1="720" y1="220" x2="720" y2="800"/>
+      <line x1="960" y1="220" x2="960" y2="800"/>
+      <path d="M240 800 L480 655 L720 800 L960 655 L1200 800"/>
+      <path d="M480 365 L720 220 L960 365"/>
+    </g>
+    <g fill="none" stroke="#F4AF1A" stroke-width="2.5">
+      <polyline points="160,800 160,120 1340,120"/>
+      <line x1="160" y1="220" x2="320" y2="120"/>
+      <line x1="720" y1="120" x2="720" y2="410"/>
+      <polygon points="695,410 745,410 735,440 705,440" fill="#F4AF1A" fill-opacity="0.22"/>
+    </g>
+    <polygon points="840,220 1200,220 1200,800 660,800" fill="#F4AF1A" fill-opacity="0.06"/>
+  
+  <g transform="translate(64, 916)">
+    <polygon points="0,0 164,0 152,24 0,24" fill="#F4AF1A"/>
+    <text x="12" y="16" font-family="sans-serif" font-size="11" font-weight="700" letter-spacing="1.4" fill="#070809">SITE PLATE 00</text>
+    <text x="0" y="46" font-family="sans-serif" font-size="15" font-weight="600" fill="#FFFFFF" fill-opacity="0.88">UNITED CORE — INTEGRATED STRUCTURAL FRAME</text>
+  </g>
+</svg>
