@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { serviceCategories } from "../../content";
+import { serviceCategories } from "../../content/services.js";
 
 const validSlugs = serviceCategories.map((s) => s.slug);
 
